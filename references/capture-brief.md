@@ -136,7 +136,8 @@ daily run does not touch `wiki/` pages except the reading list.
    accepted, remove ones now declined, and drop past and excluded ones. Keep the others already on the
    page. Soonest first, one line each, no check-box, format in `compile-brief.md`.
 5. Learning: add today's links at the top of the home Learning section; keep the 5-10 newest unticked.
-6. Header: `*Updated <Ddd D Mon YYYY, HH:MM> PT · <N> open · <N> overdue · [All commitments](views/open-commitments.md)*`.
+6. Header: `*Updated <Ddd D Mon YYYY, HH:MM> PT · next run <Ddd D Mon HH:MM> PT · <N> open · <N> overdue · [All commitments](views/open-commitments.md)*`.
+   Next run is the next scheduled slot after the update time (see "Header" in `compile-brief.md`).
 7. Report counts: new commitments, ticked off, learning links.
 
 ## Reading list: `wiki/learning/reading-list.md`

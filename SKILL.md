@@ -46,8 +46,9 @@ Example: the scheduled Tuesday run says "second-brain capture".
 
 ## Location
 The wiki lives in the **Cowork folder**, so the skill saves it with one Cowork write per run and never
-uploads files one by one. Willie's organisation asks for approval on every OneDrive upload; the Cowork
-folder does not, so the scheduled runs finish without him.
+uploads files one by one. The save may ask Willie for approval. If it does, the run waits, and the save
+goes through once he approves. Never use `UploadFileContent`, `CreateFolder` or any other write to avoid
+or work around an approval.
 
 | What | Where |
 |---|---|
@@ -79,6 +80,20 @@ Cowork folder into `working/sb/vault` (a local copy, no downloads), writes `work
 If it reports that the Cowork folder is not available, stop and report it; do not fall back to uploads.
 Then read `AGENTS.md`, `index.md` and the last 40 lines of `log.md`.
 
+**Catch up on a run that did not save.** After reading `log.md`, find the most recent scheduled slot
+before now (captures Mon-Thu 18:00 PT, compile Fri 17:00 PT). Check every slot since the newest `capture`
+or `compile` entry in `log.md` against the notes in `raw/<week>/` and the week pages in `wiki/weeks/`:
+- **No log entry and no capture note for a past slot:** that run's save did not land (it waited for
+  approval, was declined or did not run). Do nothing extra: the capture window starts from the last
+  successful capture, so this run covers the gap. Report "Previous run on <day> did not save; this run
+  covers its window".
+- **A capture note or week page exists but its `log.md` entry is missing** (a partial save): append a late
+  entry for it in the `AGENTS.md` section 13 format and mark it "entry recorded late on <today's date>".
+  `log.md` is append-only: never edit older entries. Its window runs from the end of the capture before it
+  to its slot time (18:00 PT on the note's date; 17:00 PT for a Friday compile). Start this run's window
+  from the end of that window; do not capture it again.
+- Record either case on the "gaps" line of this run's `log.md` entry.
+
 **Willie's ticks come first.** At the start of every run that writes `home.md`, treat every `[x]` already
 in the copied `home.md` as done by Willie: move ticked Open loops lines to "Done this week", and mark
 ticked Learning lines as read (move the matching line in the reading list to "## Read"). Do the same for
@@ -95,7 +110,8 @@ are in `references/capture-brief.md` ("Daily refresh"). Follow them exactly. Thr
 ## Daily capture
 Level of detail: record what happened while it is current; extract facts. **Do not touch `wiki/` pages**,
 except appending to `wiki/learning/reading-list.md`.
-1. **Window.** From the end of the last successful `capture` entry in `log.md` to now. If there is none,
+1. **Window.** From the end of the last successful `capture` entry in `log.md` (a late entry from the
+   Step 0 catch-up counts) to now. If there is none,
    the last 24 hours. Weekend items are picked up by Monday's run.
 2. **Harvest.** Run `scripts/harvest.py` with `{"since": "<UTC ISO>", "until": "<UTC ISO>",
    "out": "working/sb/harvest.json"}`. It reads sent mail, inbox mail, the calendar, Teams chats active in
@@ -189,11 +205,16 @@ Willie may tick boxes or change a P label while a run is in progress. Just befor
    them for the next run.
 2. If `staged` is above 0, call `host-CopyArtifact` once with `surface="user"`,
    `source="working/sb/outbox"`, `destination="SecondBrain"`, `recursive=true`, `overwrite=true`.
-   Confirm `ok: true` and that `copied` equals `staged`. This is one Cowork write, not an upload, so it
-   needs no approval. It only adds or overwrites files and never deletes anything.
-3. **Never** use `UploadFileContent`, `CreateFolder` or any other OneDrive write for the wiki. They each
-   need Willie's approval and stop a scheduled run. If the save fails, keep `working/sb/outbox`, record
-   the gap in `log.md` (it is saved with the next run) and say so in the report.
+   Confirm `ok: true` and that `copied` equals `staged`. It only adds or overwrites files and never
+   deletes anything. The save may ask Willie for approval. If it does, the run waits, and the save goes
+   through once he approves. Call it once: never retry it, split it or change it to dodge an approval.
+3. **Never** use `UploadFileContent`, `CreateFolder` or any other OneDrive write for the wiki, and never
+   use any write to avoid or work around an approval.
+4. **Report how the save went.**
+   - Saved after waiting for approval (the result arrives after Willie approved it, or a later resumed
+     run delivers it): the report says "Save waited for your approval; saved at <time PT>".
+   - Declined or failed: keep `working/sb/outbox`, do not try another way, and report "Not saved:
+     <reason>. The next run covers this window." The next run's Step 0 catch-up finds the gap.
 
 ## Guardrails
 - **Write only to the Cowork folder `SecondBrain`,** and only through the Step 9 save. Never delete a file
@@ -202,8 +223,10 @@ Willie may tick boxes or change a P label while a run is in progress. Just befor
   date or owner is unclear, write it under "Needs checking" in the capture note instead of guessing.
 - **Missing or unreadable data:** if a source or tool fails, or the Cowork folder is not available, record
   the gap and report it. Never report "nothing new" when a read failed.
-- **No confirmation needed for the save,** because it only writes Willie's own wiki. Anything outside it
-  (send, post, share, accept, decline, delete) is not allowed at all, so there is nothing to confirm.
+- **The save may ask Willie for approval.** If it does, the run waits, and the save goes through once he
+  approves. Never use `UploadFileContent`, `CreateFolder` or any other write to avoid or work around an
+  approval, and never retry or split the save to dodge one. Anything outside the wiki (send, post, share,
+  accept, decline, delete) is not allowed at all.
 - **Never send, post, reply, share, accept, decline or delete anything** in mail, Teams, calendar or
   OneDrive. The only write is the Step 9 save to the Cowork folder `SecondBrain`.
 - **Never change anything in `_assets/`.**

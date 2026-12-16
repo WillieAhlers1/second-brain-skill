@@ -66,7 +66,7 @@ Vault root (local working copy): working/sb/vault. <week> below means the ISO we
 does a full pass. Keep exactly this shape and section order:
 ```
 # Second Brain - Willie Ahlers
-*Updated <Ddd D Mon YYYY, HH:MM> PT · <N> open · <N> overdue · [All commitments](views/open-commitments.md)*
+*Updated <Ddd D Mon YYYY, HH:MM> PT · next run <Ddd D Mon HH:MM> PT · <N> open · <N> overdue · [All commitments](views/open-commitments.md)*
 
 ## Open loops
 Tick a box when it is done (change `[ ]` to `[x]`). You can change a P label; the skill keeps your choice.
@@ -106,6 +106,7 @@ Tick a box when it is done (change `[ ]` to `[x]`). You can change a P label; th
 
 ## How this works
 <2 lines: daily capture notes go to raw/, the Friday compile builds wiki/; tick boxes to close loops>
+If the next run time shown has passed, the latest run has not saved yet; check the Scheduled tasks panel for an approval.
 Setup and viewing tips: [Start here](START-HERE.md).
 ```
 
@@ -132,6 +133,10 @@ Setup and viewing tips: [Start here](START-HERE.md).
   Never add an item again from a later source when it matches a ticked or done item (same action and
   person). The weekly compile may tick items the week shows as done, then moves every "Done this week"
   item into "Done this week" in `views/open-commitments.md` and removes it from `home.md`.
+### Header
+- Example: `*Updated Tue 15 Dec 2026, 18:30 PT · next run Wed 16 Dec 18:00 PT · 48 open · 5 overdue · [All commitments](views/open-commitments.md)*`.
+- Next run: the next scheduled slot after the update time. Captures run Mon-Thu 18:00 PT and the compile
+  runs Fri 17:00 PT, so after Thursday's capture it is Friday 17:00 and after Friday's compile it is Monday 18:00.
 - Header counts: open = unticked loop lines; overdue = lines in "Overdue".
 
 ### Active customers
